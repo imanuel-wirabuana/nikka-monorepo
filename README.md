@@ -2,12 +2,18 @@
 
 This is a Vite monorepo template with shadcn/ui.
 
+## Apps
+
+- `apps/nikka` — Main web app (port `5173`)
+- `apps/nikka-admin` — Admin app (port `5174`)
+- `apps/nikka-pwa` — Progressive Web App (port `5175`)
+
 ## Adding components
 
-To add components to your app, run the following command at the root of your `web` app:
+To add components to an app, run the following command (e.g. targeting `apps/nikka`):
 
 ```bash
-pnpm dlx shadcn@latest add button -c apps/web
+bunx --bun shadcn@latest add button -c apps/nikka
 ```
 
 This will place the ui components in the `packages/ui/src/components` directory.
