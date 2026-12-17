@@ -3,15 +3,24 @@
   "services": {
     "nikka": {
       "root": "apps/nikka",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
     },
     "nikka-admin": {
       "root": "apps/nikka-admin",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
     },
     "nikka-pwa": {
       "root": "apps/nikka-pwa",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
     }
   },
   "rewrites": [
@@ -20,16 +29,16 @@
       "destination": { "service": "nikka-admin", "path": "/" }
     },
     {
-      "source": "/admin/(.*)",
-      "destination": { "service": "nikka-admin", "path": "/$1" }
+      "source": "/admin/:path*",
+      "destination": { "service": "nikka-admin", "path": "/:path*" }
     },
     {
       "source": "/pwa",
       "destination": { "service": "nikka-pwa", "path": "/" }
     },
     {
-      "source": "/pwa/(.*)",
-      "destination": { "service": "nikka-pwa", "path": "/$1" }
+      "source": "/pwa/:path*",
+      "destination": { "service": "nikka-pwa", "path": "/:path*" }
     },
     {
       "source": "/(.*)",
