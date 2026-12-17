@@ -18,6 +18,10 @@ dist-ssr
 # turbo
 .turbo
 
+# cloudflare wrangler
+.wrangler
+.dev.vars
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

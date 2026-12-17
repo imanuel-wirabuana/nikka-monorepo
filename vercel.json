@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "nikka": {
+      "root": "apps/nikka",
+      "framework": "vite"
+    },
+    "nikka-admin": {
+      "root": "apps/nikka-admin",
+      "framework": "vite"
+    },
+    "nikka-pwa": {
+      "root": "apps/nikka-pwa",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": { "service": "nikka-admin", "path": "/" }
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": { "service": "nikka-admin", "path": "/$1" }
+    },
+    {
+      "source": "/pwa",
+      "destination": { "service": "nikka-pwa", "path": "/" }
+    },
+    {
+      "source": "/pwa/(.*)",
+      "destination": { "service": "nikka-pwa", "path": "/$1" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "nikka" }
+    }
+  ]
+}
