@@ -26,6 +26,7 @@
     ],
     "catalog": {
       "@eslint/js": "^10",
+      "@supabase/supabase-js": "^2",
       "@tailwindcss/vite": "^4",
       "@types/node": "^24",
       "@types/react": "^19",

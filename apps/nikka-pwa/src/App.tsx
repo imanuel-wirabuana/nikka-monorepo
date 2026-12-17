@@ -1,14 +1,44 @@
+import { AuthCard, useAuth } from "@workspace/auth"
 import { Button } from "@workspace/ui/components/button"
+import { Spinner } from "@workspace/ui/components/spinner"
 
 export function App() {
+  const { user, loading, signOut } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="flex min-h-svh items-center justify-center p-6">
+        <Spinner className="size-5" />
+      </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
+        <AuthCard appName="Nikka PWA" />
+        <div className="text-muted-foreground font-mono text-xs">
+          (Press <kbd>d</kbd> to toggle dark mode)
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex min-h-svh p-6">
       <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
         <div>
           <h1 className="font-medium">Nikka PWA</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+          <p className="text-muted-foreground">
+            Signed in as <span className="text-foreground">{user.email}</span>
+          </p>
+          <Button
+            variant="outline"
+            className="mt-3"
+            onClick={() => void signOut()}
+          >
+            Sign Out
+          </Button>
         </div>
         <div className="text-muted-foreground font-mono text-xs">
           (Press <kbd>d</kbd> to toggle dark mode)
