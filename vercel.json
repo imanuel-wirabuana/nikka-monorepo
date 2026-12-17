@@ -5,21 +5,30 @@
       "root": "apps/nikka",
       "framework": "vite",
       "rewrites": [
-        { "source": "/(.*)", "destination": "/index.html" }
+        {
+          "source": "/((?!assets/|.*\\.[a-zA-Z0-9]+$).*)",
+          "destination": "/index.html"
+        }
       ]
     },
     "nikka-admin": {
       "root": "apps/nikka-admin",
       "framework": "vite",
       "rewrites": [
-        { "source": "/(.*)", "destination": "/index.html" }
+        {
+          "source": "/((?!assets/|.*\\.[a-zA-Z0-9]+$).*)",
+          "destination": "/index.html"
+        }
       ]
     },
     "nikka-pwa": {
       "root": "apps/nikka-pwa",
       "framework": "vite",
       "rewrites": [
-        { "source": "/(.*)", "destination": "/index.html" }
+        {
+          "source": "/((?!assets/|.*\\.[a-zA-Z0-9]+$).*)",
+          "destination": "/index.html"
+        }
       ]
     }
   },
