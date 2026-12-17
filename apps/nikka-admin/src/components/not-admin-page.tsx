@@ -7,8 +7,8 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-const NIKKA_APP_URL =
-  import.meta.env.VITE_NIKKA_APP_URL || "http://localhost:5173"
+const NIKKA_WEB_URL =
+  import.meta.env.VITE_NIKKA_WEB_URL || "http://localhost:5173"
 
 export interface NotAdminPageProps {
   email?: string
@@ -17,7 +17,7 @@ export interface NotAdminPageProps {
 
 export function NotAdminPage({ email, onSignOut }: NotAdminPageProps) {
   const handleRedirect = () => {
-    window.location.assign(NIKKA_APP_URL)
+    window.location.assign(NIKKA_WEB_URL)
   }
 
   return (

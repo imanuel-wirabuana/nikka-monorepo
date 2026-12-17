@@ -1,9 +1,17 @@
 import { AuthCard, useAuth } from "@workspace/auth"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
+import { useDetectDevice } from "@workspace/ui/hooks/use-detect-device"
+
+import { DesktopRedirectPage } from "@/components/desktop-redirect-page"
 
 export function App() {
+  const { isMobile } = useDetectDevice()
   const { user, loading, signOut } = useAuth()
+
+  if (!isMobile) {
+    return <DesktopRedirectPage />
+  }
 
   if (loading) {
     return (
