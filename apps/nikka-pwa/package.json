@@ -13,11 +13,14 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "@workspace/auth": "workspace:*",
+    "@workspace/island": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

@@ -1,43 +1,53 @@
-import { Button } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { useEffect, useRef } from "react"
+import { confirmAction, useConfirmationStore } from "@workspace/island"
 
 const NIKKA_WEB_URL =
   import.meta.env.VITE_NIKKA_WEB_URL || "http://localhost:5173"
 
 export interface NotAdminPageProps {
   email?: string
-  onSignOut: () => void
+  onSignOut: (onCancel?: () => void) => void
 }
 
 export function NotAdminPage({ email, onSignOut }: NotAdminPageProps) {
-  const handleRedirect = () => {
-    window.location.assign(NIKKA_WEB_URL)
-  }
+  const onSignOutRef = useRef(onSignOut)
+
+  useEffect(() => {
+    onSignOutRef.current = onSignOut
+  }, [onSignOut])
+
+  useEffect(() => {
+    const showPrompt = () => {
+      void confirmAction({
+        title: "You are not admin",
+        description: email
+          ? `Signed in as ${email}. No admin access.`
+          : "You do not have admin access to Nikka Admin.",
+        compactLabel: "Restricted",
+        variant: "destructive",
+        confirmLabel: "Go to Nikka",
+        cancelLabel: "Sign Out",
+        confirmedMessage: "Redirecting to Nikka...",
+        onConfirm: () => {
+          window.location.assign(NIKKA_WEB_URL)
+        },
+        onCancel: () => {
+          onSignOutRef.current(showPrompt)
+        },
+      })
+    }
+
+    showPrompt()
+    return () => {
+      useConfirmationStore.getState().dismiss()
+    }
+  }, [email])
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>You are not admin</CardTitle>
-          <CardDescription>
-            {email
-              ? `Signed in as ${email}. You do not have admin access to Nikka Admin.`
-              : "You do not have admin access to Nikka Admin."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          <Button onClick={handleRedirect}>Go to Nikka</Button>
-          <Button variant="outline" onClick={onSignOut}>
-            Sign Out
-          </Button>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-svh flex-col items-center justify-center gap-2 p-6 text-center">
+      <p className="text-sm text-muted-foreground">
+        Admin access required. Use the island above to continue.
+      </p>
       <div className="text-muted-foreground font-mono text-xs">
         (Press <kbd>d</kbd> to toggle dark mode)
       </div>

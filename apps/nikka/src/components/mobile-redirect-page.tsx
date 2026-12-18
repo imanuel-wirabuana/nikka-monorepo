@@ -1,34 +1,34 @@
-import { Button } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
+import { useEffect } from "react"
+import { confirmAction, useConfirmationStore } from "@workspace/island"
 
 const NIKKA_PWA_URL =
   import.meta.env.VITE_NIKKA_PWA_URL || "http://localhost:5175"
 
 export function MobileRedirectPage() {
-  const handleRedirect = () => {
-    window.location.assign(NIKKA_PWA_URL)
-  }
+  useEffect(() => {
+    void confirmAction({
+      title: "Use Nikka PWA",
+      description: "Switch to Nikka PWA for the mobile experience.",
+      compactLabel: "Desktop",
+      confirmLabel: "Go to Nikka PWA",
+      cancelLabel: null,
+      confirmedMessage: "Redirecting to Nikka PWA...",
+      allowUnauthenticated: true,
+      onConfirm: () => {
+        window.location.assign(NIKKA_PWA_URL)
+      },
+    })
+
+    return () => {
+      useConfirmationStore.getState().dismiss()
+    }
+  }, [])
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Use Nikka PWA instead</CardTitle>
-          <CardDescription>
-            You&apos;re opening Nikka Web on a phone. Switch to Nikka PWA for
-            the mobile experience.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          <Button onClick={handleRedirect}>Go to Nikka PWA</Button>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-svh flex-col items-center justify-center gap-2 p-6 text-center">
+      <p className="text-sm text-muted-foreground">
+        Nikka Web is built for desktop. Use the island above to open Nikka PWA.
+      </p>
       <div className="text-muted-foreground font-mono text-xs">
         (Press <kbd>d</kbd> to toggle dark mode)
       </div>

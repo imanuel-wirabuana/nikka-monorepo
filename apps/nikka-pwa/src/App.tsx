@@ -1,4 +1,5 @@
 import { AuthCard, useAuth } from "@workspace/auth"
+import { confirmAction } from "@workspace/island"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { useDetectDevice } from "@workspace/ui/hooks/use-detect-device"
@@ -43,7 +44,24 @@ export function App() {
           <Button
             variant="outline"
             className="mt-3"
-            onClick={() => void signOut()}
+            onClick={() => {
+              void confirmAction({
+                title: "Sign out of Nikka PWA?",
+                description: user.email
+                  ? `You are signed in as ${user.email}`
+                  : undefined,
+                confirmLabel: "Sign Out",
+                cancelLabel: "Stay",
+                variant: "destructive",
+                confirmedMessage: "Signed out",
+                onConfirm: async () => {
+                  const { error } = await signOut()
+                  if (error) {
+                    throw error
+                  }
+                },
+              })
+            }}
           >
             Sign Out
           </Button>

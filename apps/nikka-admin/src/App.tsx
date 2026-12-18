@@ -1,4 +1,5 @@
 import { AuthCard, useAuth } from "@workspace/auth"
+import { confirmAction } from "@workspace/island"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
@@ -28,10 +29,26 @@ export function App() {
     )
   }
 
+  const handleSignOut = (onCancel?: () => void) => {
+    void confirmAction({
+      title: "Sign out of Nikka Admin?",
+      description: user?.email ? `You are signed in as ${user.email}` : undefined,
+      confirmLabel: "Sign Out",
+      cancelLabel: "Stay",
+      variant: "destructive",
+      confirmedMessage: "Signed out",
+      onCancel,
+      onConfirm: async () => {
+        const { error } = await signOut()
+        if (error) {
+          throw error
+        }
+      },
+    })
+  }
+
   if (!isAdmin) {
-    return (
-      <NotAdminPage email={user.email} onSignOut={() => void signOut()} />
-    )
+    return <NotAdminPage email={user.email} onSignOut={handleSignOut} />
   }
 
   return (
@@ -45,7 +62,7 @@ export function App() {
           <Button
             variant="outline"
             className="mt-3"
-            onClick={() => void signOut()}
+            onClick={() => handleSignOut()}
           >
             Sign Out
           </Button>

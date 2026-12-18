@@ -47,6 +47,7 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./lib/highlighter": "./src/lib/highlighter.tsx",
+    "./lib/island": "./src/lib/island/index.ts",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"

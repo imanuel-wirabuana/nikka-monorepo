@@ -1,4 +1,9 @@
 import { AuthCard, useAuth } from "@workspace/auth"
+import {
+  confirmAction,
+  runOperation,
+  useDailyRoutineStore,
+} from "@workspace/island"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { useDetectDevice } from "@workspace/ui/hooks/use-detect-device"
@@ -8,6 +13,12 @@ import { MobileRedirectPage } from "@/components/mobile-redirect-page"
 export function App() {
   const { isMobile } = useDetectDevice()
   const { user, loading, signOut } = useAuth()
+  const active = useDailyRoutineStore((state) => state.active)
+  const completed = useDailyRoutineStore((state) => state.completed)
+  const total = useDailyRoutineStore((state) => state.habits.length)
+  const startRoutine = useDailyRoutineStore((state) => state.start)
+  const completeNext = useDailyRoutineStore((state) => state.completeNext)
+  const endRoutine = useDailyRoutineStore((state) => state.end)
 
   if (isMobile) {
     return <MobileRedirectPage />
@@ -40,13 +51,62 @@ export function App() {
           <p className="text-muted-foreground">
             Signed in as <span className="text-foreground">{user.email}</span>
           </p>
-          <Button
-            variant="outline"
-            className="mt-3"
-            onClick={() => void signOut()}
-          >
-            Sign Out
-          </Button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {!active ? (
+              <Button onClick={() => startRoutine()}>
+                Start Morning Routine
+              </Button>
+            ) : (
+              <>
+                <Button
+                  onClick={() => completeNext()}
+                  disabled={completed >= total}
+                >
+                  Complete Next ({completed}/{total})
+                </Button>
+                <Button variant="outline" onClick={() => endRoutine()}>
+                  End Routine
+                </Button>
+              </>
+            )}
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void runOperation({
+                  title: "Syncing workspace",
+                  loadingMessage: "Uploading latest changes...",
+                  successMessage: "Workspace synced",
+                  run: () =>
+                    new Promise((resolve) => {
+                      setTimeout(resolve, 2500)
+                    }),
+                })
+              }}
+            >
+              Run Background Sync
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                void confirmAction({
+                  title: "Sign out of Nikka?",
+                  description: `You are signed in as ${user.email}`,
+                  confirmLabel: "Sign Out",
+                  cancelLabel: "Stay",
+                  variant: "destructive",
+                  confirmedMessage: "Signed out",
+                  onConfirm: async () => {
+                    const { error } = await signOut()
+                    if (error) {
+                      throw error
+                    }
+                  },
+                })
+              }}
+            >
+              Sign Out
+            </Button>
+          </div>
         </div>
         <div className="text-muted-foreground font-mono text-xs">
           (Press <kbd>d</kbd> to toggle dark mode)
