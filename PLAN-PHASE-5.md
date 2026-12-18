@@ -8,20 +8,20 @@
 
 Use Hairline `Tabs` inside the authenticated admin shell (`Modules`, `Run Traces`):
 
-### 1.1 Module Studio (`Modules` tab)
-- List all `modules` (draft & published) with `DataTable` / `FilterBar`.
-- Create / Edit Module editor:
-  - Metadata: `slug`, `name`, `description`, `icon`, `category`, `runner_type`, `is_published`.
-  - **`input_schema` editor** (field builder + JSON editor with defaults) with a **live `RoutineFormRenderer` preview** right next to it so admins immediately verify how the `json-render` form looks and validates.
-  - **`output_schema` editor** (data shape + action definitions) with a **live `RoutineOutputRenderer` preview** against sample output specs.
-  - Publish / Unpublish / Delete actions protected via `confirmAction` and reported via `runOperation` in `islandcn`.
+### 1.1 Module Studio (`Modules` tab) — **Done**
+- List all `modules` (draft & published) with search & `All / Live / Draft` filter + Realtime sync on `public.modules`.
+- Create / Edit Module editor (`apps/nikka-admin/src/features/modules/`):
+  - Metadata: `slug`, `name`, `description`, `category`, `runner_type`, `is_published`, plus 1-click **Load AI Starter** (`ai-generate`).
+  - **`input_schema` editor** (Visual field builder + JSON editor with defaults) with a **live `RoutineFormRenderer` preview** right next to it so admins immediately verify how the `json-render` form looks, validates, and submits `input_values`.
+  - **`output_schema` editor** (description, `dataShape` JSON + allowed `actions` with optional `islandcn` confirmation) with a **live `RoutineOutputRenderer` preview** + action log + **LLM Prompt** preview (`buildOutputSystemPrompt`).
+  - Save / Publish / Unpublish / Delete actions protected via `confirmAction` and reported via `runOperation` in `islandcn`.
 
 ### 1.2 Global Cron & Trace Monitor (`Run Traces` tab)
 - KPI header (`StatsBand`): Today's Total Runs, Success Rate, Pending/Running, Failed.
 - Filterable `DataTable` of `routine_runs` across all users (`status`, `trigger_type`, `module`, `date`).
 - Clicking any run opens a Hairline `Sheet` with:
-  - `StageTimeline` of `routine_run_events`
-  - `JsonInspector` for `input_snapshot`, `output_data`, `output_spec`, and error payload
+  - `StageTimeline` of `run.events`
+  - `JsonInspector` for `input_snapshot`, `output_data`, `output_spec`, and `actions`
   - Admin **Force Retry** button (`confirmAction` + `runOperation`).
 
 ---
@@ -40,7 +40,7 @@ Use Hairline `Tabs` inside the authenticated admin shell (`Modules`, `Run Traces
 
 Per Mandatory Rule #0 in `AGENTS.md`:
 - Document `packages/render` (`@workspace/render`), its catalog/registry exports, and `json-render` conventions.
-- Document Supabase tables (`modules`, `routines`, `routine_runs`, `routine_run_events`, `routine_run_actions`), cron runtime, and any new environment variables.
+- Document Supabase tables (`modules`, `routines`, `routine_runs` — all 3 Realtime-enabled), cron runtime, and any new environment variables.
 - Document new Zustand stores and `apps/nikka`, `apps/nikka-admin`, `apps/nikka-pwa` features.
 
 ---

@@ -75,6 +75,7 @@ This file is the source of truth for AI agents and contributors working in the *
 - **Styling & UI:** Tailwind CSS `v4` (`@tailwindcss/vite`), Hairline UI (`@workspace/hairline` — primary UI components, static/live icons & WebGL2 mascot), shadcn/ui (`@workspace/ui` — `base-luma` theme tokens, hooks, `islandcn`, and fallback primitives), `lucide-react`, `@fontsource-variable/outfit`
 - **State & Data:** Zustand `v5`, TanStack React Query `v5`
 - **Backend / Auth:** Supabase (`@supabase/supabase-js` `v2`)
+- **Generative UI:** `json-render` (`@json-render/core`, `@json-render/react`) + `zod` wrapped with Hairline UI in `@workspace/render`
 - **Dynamic Island:** `islandcn` core engine (`@workspace/ui/lib/island`) bridged to Zustand (`@workspace/island`)
 - **Code Quality:** ESLint `v10`, Prettier (`prettier-plugin-tailwindcss`)
 
@@ -90,6 +91,7 @@ nikka/
 │   ├── auth/            # @workspace/auth — Supabase AuthProvider, useAuth, AuthCard
 │   ├── hairline/        # @workspace/hairline — Hairline UI free components, static/live icons & WebGL2 mascot
 │   ├── island/          # @workspace/island — Zustand island bridge, stores & activities
+│   ├── render/          # @workspace/render — json-render Hairline catalog, registry & routine form/output renderers
 │   └── ui/              # @workspace/ui — shadcn/ui components, hooks, globals.css, islandcn core
 ├── .env                 # Shared root env (loaded by all apps via Vite envDir: "../..")
 ├── package.json         # Root scripts & Bun workspace catalog
@@ -101,13 +103,17 @@ nikka/
 1. **`apps/nikka`** (`http://localhost:5173`)
    - Main desktop web application — strictly single-viewport (`h-dvh overflow-hidden`, `body.overflow-hidden`).
    - Detects mobile devices via `useDetectDevice()` and renders `MobileRedirectPage` on mobile (prompts **Go to Nikka PWA** inside `islandcn` via `confirmAction` with `allowUnauthenticated: true`).
-   - Auth-gated via `@workspace/auth` (`AuthCard` when signed out).
-   - Authenticated shell features a fixed-height `AppHeader` (`BrandLogo` using Hairline `LiveGenerateIcon`, `TextMorph`, and `Badge`, plus compact `Avatar` `DropdownMenu` with theme toggle, Settings, and Sign Out via `confirmAction`, with top-center clearance for `islandcn`) and Zustand-backed Hairline `Tabs` navigation (`useNavStore`) across **My Routine**, **Explore Modules**, and **Settings**.
+   - Auth-gated via `@workspace/auth` (`AuthCard` when signed out); sign-out orchestrated via `src/hooks/use-sign-out.ts` (`useMutation` + `confirmAction`).
+   - Authenticated shell features a fixed-height `AppHeader` (`BrandLogo` using Hairline `LiveGenerateIcon`, `TextMorph`, and `Badge`, plus compact `Avatar` `DropdownMenu` with theme toggle, Settings, and Sign Out via `confirmAction`, with top-center clearance for `islandcn`) and Zustand-backed Hairline `Tabs` navigation (`useNavStore`) across:
+     - **My Routine** (`src/features/routines/`): Consumer-friendly full-width masonry card grid (`RoutineMasonryCard` with Hairline `StatusCapsule`, `RelativeTime`, inline output previews, friendly `"Daily · 7:00 AM"` schedule via `lib/schedule-utils.ts`, and quick Generate) backed by pure `services/routines.service.ts` (CRUD + Realtime on `public.routines` & `public.routine_runs`), Zustand store `stores/use-routine-workspace-store.ts`, and React Query + Realtime hooks. Clicking any card opens a Hairline `Sheet` drawer (`RoutineDetailPane`) with 2 everyday tabs: **Today** (`RoutineOutputRenderer` + `output_schema` actions persisted into `routine_runs.actions`) and **Edit** (`DailyTimePicker` + `RoutineFormRenderer` + pause/delete).
+     - **Explore Modules** (`src/features/modules/`): Clean consumer masonry card grid (`ModuleMasonryCard` with icon, title, category, plain description, and routine count) backed by `services/published-modules.service.ts` + Realtime on `public.modules`; clicking any module card opens a Hairline `Sheet` drawer (`CreateRoutinePanel`) with routine name, `DailyTimePicker` (auto-converting to daily cron + browser timezone), and `RoutineFormRenderer` pre-filled with module defaults.
+     - **Settings** (`src/features/settings/`): Clean account, Light/Dark/System appearance switcher, and Sign Out panel.
 
 2. **`apps/nikka-admin`** (`http://localhost:5174`)
-   - Admin dashboard application.
+   - Admin dashboard application featuring the **Module Studio** (`src/features/modules/`).
    - Auth-gated via `@workspace/auth` plus role verification via `src/hooks/use-is-admin.ts` (`useQuery` + realtime cache sync backed by pure `src/services/user-metadata.service.ts`), with sign-out (`useAdminSignOut` via `useMutation` + `confirmAction`) and non-admin prompt (`useNotAdminPrompt`) separated from presentational views.
    - `user-metadata.service.ts` queries Supabase table `public.user_metadatas` (`user_id`, `metadata.role === "admin"`, `deleted_at IS NULL`) and subscribes to realtime `postgres_changes` for live role updates. Non-admin users see `NotAdminPage`, which presents **Go to Nikka** and **Sign Out** actions inside `islandcn` via `confirmAction`.
+   - **Module Studio** (`src/features/modules/`): 3-pane single-viewport studio (**Module List** | **Visual/JSON Schema Editor** | **Live `json-render` Preview**) backed by pure `services/modules.service.ts` (CRUD + Realtime on `public.modules`), Zustand store `stores/use-module-studio-store.ts`, React Query hooks (`use-modules-query.ts`, `use-module-mutations.ts` with `islandcn` `runOperation`/`confirmAction`), and `@workspace/render` (`RoutineFormRenderer`, `RoutineOutputRenderer`, `buildOutputSystemPrompt`). Includes a 1-click **Load AI Starter** (`ai-generate`) preset.
 
 3. **`apps/nikka-pwa`** (`http://localhost:5175`)
    - Mobile Progressive Web App (`public/manifest.webmanifest`).
@@ -167,6 +173,16 @@ All three apps (`apps/*/src/main.tsx`) share the same provider hierarchy:
      - `./icons/*` — 1,291 `.tsx` icon modules: 1,200 static icons (`icon-base` + `<name>`) and 89 live animated icons (`icon-live` + `live-<name>`)
      - `./mascot` — Free WebGL2 starter mascot (*Munch the Plush Cat*, zero Three.js; exports `Mascot`, `StarterMascotMood`, `StarterMascotProps`)
      - `./styles.css` — Consolidated Hairline `@keyframes` (automatically imported and scanned via `@source` in `packages/ui/src/styles/globals.css`)
+
+5. **`packages/render` (`@workspace/render`)**
+   - Shared Generative UI package wrapping [`@json-render/core`](https://json-render.dev/) + `@json-render/react` + `zod` exclusively with `@workspace/hairline/components/*` primitives (scanned via `@source` in `packages/ui/src/styles/globals.css`).
+   - Exports:
+     - `nikkaCatalog` & `nikkaOutputCatalog` — Zod-typed component/action catalogs (`nikkaOutputCatalog` restricts LLM prompts to output display/action components only).
+     - `nikkaRegistry` — `defineRegistry` mapping all input & output catalog components to Hairline UI primitives (`Input`, `Textarea`, `Select`, `MultiSelect`, `Switch`, `Checkbox`, `StepperInput`, `TagInput`, `CronInput`, `TimezonePicker`, `Button`, `Badge`, `Alert`, `Accordion`, `CodeBlock`, `CopyButton`, `RatingInput`, etc.) with `useBoundProp` and `useFieldValidation`.
+     - `compileInputSchemaToSpec`, `extractDefaultValues`, `mergeInputValues` — compiles `modules.input_schema` (with default values, validation checks, and `visibleWhen`) into a `json-render` Spec bound to `/form/<key>`.
+     - `buildOutputSystemPrompt`, `validateOutputSpec`, `buildFallbackOutputSpec` — generates constrained LLM system prompts from `modules.output_schema`, validates specs against allowed actions, and builds a safe Hairline fallback card if needed.
+     - `RoutineFormRenderer` & `RoutineOutputRenderer` — ready-to-mount React components wiring `JSONUIProvider` (`StateProvider`, `ValidationProvider`, `VisibilityProvider`, `ActionProvider`) + `<Renderer />` with `@workspace/island` (`notifyOperation`, `confirmAction`) feedback.
+     - Zod schema validators & TypeScript types for `ModuleInputSchema`, `ModuleOutputSchema`, `RoutineRunEvent`, `RoutineRunActionRecord`, and `RoutineOutputActionEvent`.
 
 ---
 

@@ -1,4 +1,4 @@
-# Phase 4 — `apps/nikka` Desktop Web UI
+# Phase 4 — `apps/nikka` Desktop Web UI (**Done**)
 
 **Goal:** Wire up the **Explore Modules** and **My Routine** tabs in `apps/nikka` so users can browse modules, create multiple routines per module via `json-render` input forms, interact with daily `json-render` output UIs, and inspect full run traceability — strictly within the single-viewport shell.
 
@@ -17,17 +17,16 @@
 ### Zustand Stores (`apps/nikka/src/stores/`)
 - `use-nav-store.ts` (existing) — `activeTab` (`"my-routine" | "explore-modules" | "settings"`).
 - `use-routine-ui-store.ts` (new) — client UI state:
-  - `selectedModuleId: string | null`
-  - `selectedRoutineId: string | null`
-  - `selectedRunId: string | null`
+  - `selectedModuleId: number | null`
+  - `selectedRoutineId: number | null`
+  - `selectedRunId: number | null`
   - `selectedDate: string` (ISO `YYYY-MM-DD`, defaults to today)
   - `inspectorMode: "output" | "trace" | "edit"`
 
-### TanStack React Query + Supabase Realtime (`apps/nikka/src/hooks/`)
-- `useModulesQuery()` — fetches published `modules`.
-- `useRoutinesQuery()` — fetches user's `routines` joined with `modules`.
-- `useRoutineRunsQuery(date)` — fetches today's (or selected date's) `routine_runs` + subscribes to Supabase Realtime on `routine_runs` to invalidate queries and push `islandcn` notifications when a background run finishes or fails.
-- `useRoutineRunEventsQuery(runId)` — fetches `routine_run_events` for the trace inspector.
+### TanStack React Query + Supabase Realtime (`apps/nikka/src/features/*/hooks/`)
+- `useModulesQuery()` — fetches published `modules` + Realtime subscription on `public.modules`.
+- `useRoutinesQuery()` — fetches user's `routines` joined with `modules` + Realtime subscription on `public.routines`.
+- `useRoutineRunsQuery(date)` — fetches today's (or selected date's) `routine_runs` (including `events` & `actions` JSONB) + Realtime subscription on `public.routine_runs` to invalidate queries and push `islandcn` notifications when a background run finishes or fails.
 - Mutations: `useCreateRoutine`, `useUpdateRoutine`, `useDeleteRoutine`, `useTriggerRunNow`, `useExecuteOutputAction`.
 
 ---
@@ -54,13 +53,13 @@
   - **`Output` view**:
     - Renders `run.output_spec` via **`RoutineOutputRenderer`** (`@workspace/render`).
     - Wires all `output_schema.actions` (`mark_complete`, `copy_content`, `regenerate`, `bookmark`, etc.):
-      - Persists to `routine_run_actions` & updates `routine_runs` where applicable.
+      - Appends the action record into `routine_runs.actions` & updates `is_bookmarked` / `completed_at` where applicable.
       - Reports every action through `islandcn` (`notifyOperation` / `runOperation` / `confirmAction`).
     - Shows clean Hairline `EmptyState` / `ThinkingIndicator` when `pending` or `running`, or `Alert` + **Retry** button when `failed`.
   - **`Trace` view (Traceability Inspector)**:
-    - Displays run metadata (`run_id`, `trigger_type`, `attempt/max_attempts`, `duration_ms`, `started_at`, `completed_at`).
-    - Renders `routine_run_events` using Hairline **`StageTimeline`** / **`TraceStrip`**.
-    - Expandable **`JsonInspector`** tabs for `input_snapshot`, `output_data`, and `output_spec`.
+    - Displays run metadata (`id`, `trigger_type`, `status`, `created_at`, `completed_at`).
+    - Renders `run.events` using Hairline **`StageTimeline`** / **`TraceStrip`**.
+    - Expandable **`JsonInspector`** tabs for `input_snapshot`, `output_data`, `output_spec`, and `actions`.
   - **`Edit` view**:
     - Reuses **`RoutineFormRenderer`** pre-populated with `routine.input_values` to update inputs, toggle active/paused, or delete routine (via `confirmAction`).
 
@@ -76,8 +75,8 @@
 
 ## 6. Verification Checklist
 
-- [ ] No vertical or horizontal page scroll on `apps/nikka` across standard desktop viewports.
-- [ ] User can create 2+ routines from the same `ai-generate` module (e.g. Horoscope + Bible Verse) with defaults pre-populated.
-- [ ] Selecting a routine renders its `json-render` output UI with working Hairline action buttons.
-- [ ] Trace view accurately shows every status transition (`pending → running → success/failed`) and JSON snapshots.
-- [ ] `bun run typecheck`, `bun run lint`, and `bun run build` pass cleanly.
+- [x] No vertical or horizontal page scroll on `apps/nikka` across standard desktop viewports.
+- [x] User can create 2+ routines from the same `ai-generate` module (e.g. Horoscope + Bible Verse) with defaults pre-populated.
+- [x] Selecting a routine renders its `json-render` output UI with working Hairline action buttons.
+- [x] Trace view accurately shows every status transition (`pending → running → success/failed`) and JSON snapshots.
+- [x] `bun run typecheck`, `bun run lint`, and `bun run build` pass cleanly.

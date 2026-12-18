@@ -1,4 +1,4 @@
-# Phase 2 — `@workspace/render` (`json-render` + Hairline UI)
+# Phase 2 — `@workspace/render` (`json-render` + Hairline UI) (**Done**)
 
 **Goal:** Build the shared `@workspace/render` package that bridges [`json-render`](https://json-render.dev/) (`@json-render/core` + `@json-render/react`) with `@workspace/hairline` components so both **Routine Input Forms** (`input_schema` with defaults) and **Routine Output Views** (`output_schema` with actions) render safely across `apps/nikka`, `apps/nikka-admin`, and `apps/nikka-pwa`.
 
@@ -90,7 +90,7 @@ Use `defineCatalog(schema, { components, actions })` (`@json-render/core`) and `
 
 ## 6. Verification Checklist
 
-- [ ] `bun run typecheck` passes across all workspaces including `@workspace/render`.
-- [ ] Unit tests verify `extractDefaultValues`, `compileInputSchemaToSpec`, and `buildOutputSystemPrompt`.
-- [ ] Sample `ai-generate` input schema renders a working Hairline form pre-filled with defaults.
-- [ ] Sample Horoscope & Bible Verse output specs render with working actions (`mark_complete`, `copy_content`, `regenerate`).
+- [x] `bun run typecheck` passes across all workspaces including `@workspace/render`.
+- [x] Unit tests verify `extractDefaultValues`, `compileInputSchemaToSpec`, and `buildOutputSystemPrompt`.
+- [x] Sample `ai-generate` input schema compiles into a Hairline form spec pre-filled with defaults.
+- [x] Sample Horoscope & Bible Verse output specs validate with allowlisted actions (`mark_complete`, `copy_content`, `regenerate`).

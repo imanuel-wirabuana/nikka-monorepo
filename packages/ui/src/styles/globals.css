@@ -11,6 +11,7 @@
 @source "../../../auth/src/**/*.{ts,tsx}";
 @source "../../../island/src/**/*.{ts,tsx}";
 @source "../../../hairline/src/**/*.{ts,tsx}";
+@source "../../../render/src/**/*.{ts,tsx}";
 
 @theme inline {
     --font-heading: var(--font-sans);

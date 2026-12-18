@@ -17,6 +17,7 @@
     "@workspace/auth": "workspace:*",
     "@workspace/hairline": "workspace:*",
     "@workspace/island": "workspace:*",
+    "@workspace/render": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",

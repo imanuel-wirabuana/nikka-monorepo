@@ -7,7 +7,7 @@ export function useSignOut() {
   const { user, signOut } = useAuth()
   const queryClient = useQueryClient()
 
-  const signOutMutation = useMutation({
+  const mutation = useMutation({
     mutationFn: async () => {
       const { error } = await signOut()
       if (error) {
@@ -20,7 +20,7 @@ export function useSignOut() {
   })
 
   const email = user?.email
-  const { mutateAsync } = signOutMutation
+  const { mutateAsync } = mutation
 
   return useCallback(() => {
     void confirmAction({
