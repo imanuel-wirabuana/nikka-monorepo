@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { Kbd } from "@workspace/hairline/components/kbd"
 import { confirmAction, useConfirmationStore } from "@workspace/island"
 
 const NIKKA_WEB_URL =
@@ -48,8 +49,10 @@ export function NotAdminPage({ email, onSignOut }: NotAdminPageProps) {
       <p className="text-sm text-muted-foreground">
         Admin access required. Use the island above to continue.
       </p>
-      <div className="text-muted-foreground font-mono text-xs">
-        (Press <kbd>d</kbd> to toggle dark mode)
+      <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+        <span>Press</span>
+        <Kbd keys="d" live size="sm" />
+        <span>to toggle dark mode</span>
       </div>
     </div>
   )

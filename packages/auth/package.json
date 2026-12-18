@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "catalog:",
+    "@workspace/hairline": "workspace:*",
     "@workspace/ui": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"

@@ -5,9 +5,9 @@ import {
   HelpCircleIcon,
   XCircleIcon,
 } from "lucide-react"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Badge } from "@workspace/hairline/components/badge"
+import { Button } from "@workspace/hairline/components/button"
+import { Spinner } from "@workspace/hairline/components/spinner"
 
 import { ISLAND_PRIORITY } from "../constants"
 import { useConfirmationStore } from "../stores/use-confirmation-store"
@@ -96,7 +96,7 @@ export function ConfirmationActivity() {
             }`}
           >
             {isLoading ? (
-              <Spinner className="size-3.5" />
+              <Spinner size="xs" />
             ) : (
               <StatusIcon className="size-4" />
             )}
@@ -129,7 +129,7 @@ export function ConfirmationActivity() {
             className={`dark flex size-10 items-center justify-center rounded-full ${iconBadgeClass}`}
           >
             {isLoading ? (
-              <Spinner className="size-4" />
+              <Spinner size="sm" />
             ) : (
               <StatusIcon className="size-5" />
             )}
@@ -148,13 +148,13 @@ export function ConfirmationActivity() {
         trailing: (
           <div className="dark flex h-10 items-center">
             {isLoading ? (
-              <Spinner className="size-4 text-muted-foreground" />
+              <Spinner size="sm" className="text-muted-foreground" />
             ) : (
               <Badge
-                variant={
+                tone={
                   isError || (isDestructive && !isConfirmed)
-                    ? "destructive"
-                    : "secondary"
+                    ? "danger"
+                    : "neutral"
                 }
               >
                 {compactText}
@@ -176,19 +176,12 @@ export function ConfirmationActivity() {
             ) : cancelLabel === null ? (
               <Button
                 size="sm"
-                variant={isDestructive ? "destructive" : "default"}
+                variant={isDestructive ? "destructive" : "primary"}
                 className="w-full"
-                disabled={isLoading}
+                loading={isLoading}
                 onClick={onConfirm}
               >
-                {isLoading ? (
-                  <>
-                    <Spinner className="size-3.5" />
-                    Working...
-                  </>
-                ) : (
-                  confirmLabel
-                )}
+                {isLoading ? "Working..." : confirmLabel}
               </Button>
             ) : (
               <div className="grid grid-cols-2 gap-2">
@@ -203,19 +196,12 @@ export function ConfirmationActivity() {
                 </Button>
                 <Button
                   size="sm"
-                  variant={isDestructive ? "destructive" : "default"}
+                  variant={isDestructive ? "destructive" : "primary"}
                   className="w-full"
-                  disabled={isLoading}
+                  loading={isLoading}
                   onClick={onConfirm}
                 >
-                  {isLoading ? (
-                    <>
-                      <Spinner className="size-3.5" />
-                      Working...
-                    </>
-                  ) : (
-                    confirmLabel
-                  )}
+                  {isLoading ? "Working..." : confirmLabel}
                 </Button>
               </div>
             )}

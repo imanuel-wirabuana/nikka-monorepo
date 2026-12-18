@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import { CheckIcon, SunIcon } from "lucide-react"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
+import { Badge } from "@workspace/hairline/components/badge"
+import { Button } from "@workspace/hairline/components/button"
 import { IslandNumber, IslandProgress } from "@workspace/ui/lib/island"
 
 import { ISLAND_PRIORITY } from "../constants"
@@ -82,10 +82,8 @@ export function DailyRoutineActivity() {
         ),
         trailing: (
           <div className="dark flex h-10 items-center">
-            <Badge variant="secondary" className="tabular-nums">
-              <span>
-                <IslandNumber value={completed} />/{total}
-              </span>
+            <Badge tone="neutral" className="tabular-nums">
+              {`${completed}/${total}`}
             </Badge>
           </div>
         ),
@@ -118,7 +116,7 @@ export function DailyRoutineActivity() {
                 </Button>
                 <Button
                   size="sm"
-                  variant="default"
+                  variant="primary"
                   className="w-full"
                   onClick={onCompleteNext}
                 >

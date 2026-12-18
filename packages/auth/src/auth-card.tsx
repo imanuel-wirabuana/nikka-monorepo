@@ -1,22 +1,9 @@
 import { useState, type FormEvent } from "react"
-import { Alert, AlertDescription } from "@workspace/ui/components/alert"
-import { Button } from "@workspace/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card"
-import { Input } from "@workspace/ui/components/input"
-import { Label } from "@workspace/ui/components/label"
-import { Spinner } from "@workspace/ui/components/spinner"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@workspace/ui/components/tabs"
+import { Alert } from "@workspace/hairline/components/alert"
+import { Button } from "@workspace/hairline/components/button"
+import { Input } from "@workspace/hairline/components/input"
+import { PasswordInput } from "@workspace/hairline/components/password-input"
+import { SegmentedControl } from "@workspace/hairline/components/segmented-control"
 
 import { useAuth } from "./auth-provider"
 
@@ -33,7 +20,7 @@ export function AuthCard({ appName }: AuthCardProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [infoMessage, setInfoMessage] = useState<string | null>(null)
 
-  const handleTabChange = (next: string) => {
+  const handleModeChange = (next: string) => {
     if (next === "signin" || next === "signup") {
       setMode(next)
       setErrorMessage(null)
@@ -73,73 +60,74 @@ export function AuthCard({ appName }: AuthCardProps) {
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>{appName}</CardTitle>
-        <CardDescription>
+    <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-xs">
+      <div className="mb-5 space-y-1">
+        <h1 className="text-base font-medium tracking-tight text-foreground">
+          {appName}
+        </h1>
+        <p className="text-sm text-muted-foreground">
           Sign in or create an account to continue.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Tabs value={mode} onValueChange={handleTabChange}>
-          <TabsList className="mb-4 w-full">
-            <TabsTrigger value="signin">Sign In</TabsTrigger>
-            <TabsTrigger value="signup">Sign Up</TabsTrigger>
-          </TabsList>
+        </p>
+      </div>
 
-          <TabsContent value={mode}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="auth-email">Email</Label>
-                <Input
-                  id="auth-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={submitting}
-                  required
-                />
-              </div>
+      <SegmentedControl
+        label="Authentication mode"
+        value={mode}
+        onValueChange={handleModeChange}
+        block
+        className="mb-5"
+        options={[
+          { value: "signin", label: "Sign In" },
+          { value: "signup", label: "Sign Up" },
+        ]}
+      />
 
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="auth-password">Password</Label>
-                <Input
-                  id="auth-password"
-                  type="password"
-                  autoComplete={
-                    mode === "signin" ? "current-password" : "new-password"
-                  }
-                  placeholder="••••••••"
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={submitting}
-                  required
-                />
-              </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+        <Input
+          id="auth-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onValueChange={setEmail}
+          disabled={submitting}
+          clearable
+          required
+        />
 
-              {errorMessage && (
-                <Alert variant="destructive">
-                  <AlertDescription>{errorMessage}</AlertDescription>
-                </Alert>
-              )}
+        <PasswordInput
+          id="auth-password"
+          label="Password"
+          autoComplete={
+            mode === "signin" ? "current-password" : "new-password"
+          }
+          placeholder="••••••••"
+          minLength={6}
+          value={password}
+          onValueChange={setPassword}
+          strength={mode === "signup"}
+          disabled={submitting}
+          required
+        />
 
-              {infoMessage && (
-                <Alert>
-                  <AlertDescription>{infoMessage}</AlertDescription>
-                </Alert>
-              )}
+        {errorMessage && (
+          <Alert tone="danger" title={errorMessage} />
+        )}
 
-              <Button type="submit" disabled={submitting} className="mt-1">
-                {submitting && <Spinner className="mr-1.5" />}
-                {mode === "signin" ? "Sign In" : "Create Account"}
-              </Button>
-            </form>
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-    </Card>
+        {infoMessage && (
+          <Alert tone="info" title={infoMessage} />
+        )}
+
+        <Button
+          type="submit"
+          variant="primary"
+          loading={submitting}
+          className="mt-1 w-full"
+        >
+          {mode === "signin" ? "Sign In" : "Create Account"}
+        </Button>
+      </form>
+    </div>
   )
 }

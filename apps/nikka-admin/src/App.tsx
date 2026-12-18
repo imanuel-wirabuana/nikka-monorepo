@@ -1,7 +1,8 @@
 import { AuthCard, useAuth } from "@workspace/auth"
 import { confirmAction } from "@workspace/island"
-import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@workspace/hairline/components/button"
+import { Kbd } from "@workspace/hairline/components/kbd"
+import { Spinner } from "@workspace/hairline/components/spinner"
 
 import { NotAdminPage } from "@/components/not-admin-page"
 import { useIsAdmin } from "@/hooks/use-is-admin"
@@ -13,7 +14,7 @@ export function App() {
   if (authLoading || (user && roleLoading)) {
     return (
       <div className="flex min-h-svh items-center justify-center p-6">
-        <Spinner className="size-5" />
+        <Spinner size="md" />
       </div>
     )
   }
@@ -22,8 +23,10 @@ export function App() {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
         <AuthCard appName="Nikka Admin" />
-        <div className="text-muted-foreground font-mono text-xs">
-          (Press <kbd>d</kbd> to toggle dark mode)
+        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+          <span>Press</span>
+          <Kbd keys="d" live size="sm" />
+          <span>to toggle dark mode</span>
         </div>
       </div>
     )
@@ -67,8 +70,10 @@ export function App() {
             Sign Out
           </Button>
         </div>
-        <div className="text-muted-foreground font-mono text-xs">
-          (Press <kbd>d</kbd> to toggle dark mode)
+        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+          <span>Press</span>
+          <Kbd keys="d" live size="sm" />
+          <span>to toggle dark mode</span>
         </div>
       </div>
     </div>

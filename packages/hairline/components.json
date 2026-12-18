@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-luma",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/hairline.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@workspace/hairline/components",
+    "utils": "@workspace/ui/lib/utils",
+    "hooks": "@workspace/hairline/hooks",
+    "lib": "@workspace/hairline/lib",
+    "ui": "@workspace/hairline/components"
+  },
+  "registries": {
+    "@hairline": "https://hairlineui.com/r/{name}.json"
+  }
+}

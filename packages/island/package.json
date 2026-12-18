@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@workspace/auth": "workspace:*",
+    "@workspace/hairline": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",

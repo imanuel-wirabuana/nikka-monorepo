@@ -1,0 +1,11 @@
+// Hairline Icons · MIT License
+// Copyright (c) 2026 Hairline UI · https://hairlineui.com/icons
+
+import { HairlineLiveIcon, type LiveIconProps } from './icon-live';
+
+const body = '<path d="M8.76 2.69 C9.49 2.21 10.50 2.21 11.23 2.69 C12.52 3.54 13.75 4.08 14.92 4.24 A2.13 2.13 0 0 1 17 6.37 L17 10 C17 13.84 14.36 16.4 11.23 17.84 C10.44 18.21 9.55 18.21 8.76 17.84 C5.63 16.4 3 13.84 3 10 L3 6.37 A2.13 2.13 0 0 1 5.07 4.24 C6.24 4.08 7.48 3.54 8.76 2.69 Z"/><path d="M7.2 10 L8.27 11.02 C8.76 11.49 9.55 11.49 10.04 11.02 L12.8 8.4" class="lv-draw" pathLength="1"/>';
+
+/** Shield, live. Off → Protected. Pass active to play the change. */
+export function LiveShieldIcon(props: LiveIconProps) {
+  return <HairlineLiveIcon {...props} body={body} />;
+}

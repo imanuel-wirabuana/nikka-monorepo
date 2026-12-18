@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { Kbd } from "@workspace/hairline/components/kbd"
 import { confirmAction, useConfirmationStore } from "@workspace/island"
 
 const NIKKA_WEB_URL =
@@ -29,8 +30,10 @@ export function DesktopRedirectPage() {
       <p className="text-sm text-muted-foreground">
         Open this page on your phone, or use the island above to open Nikka Web.
       </p>
-      <div className="text-muted-foreground font-mono text-xs">
-        (Press <kbd>d</kbd> to toggle dark mode)
+      <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+        <span>Press</span>
+        <Kbd keys="d" live size="sm" />
+        <span>to toggle dark mode</span>
       </div>
     </div>
   )

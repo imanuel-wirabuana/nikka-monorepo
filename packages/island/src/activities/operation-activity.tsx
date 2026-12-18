@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react"
 import { CheckIcon, InfoIcon, XCircleIcon } from "lucide-react"
-import { Badge } from "@workspace/ui/components/badge"
-import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Badge } from "@workspace/hairline/components/badge"
+import { Button } from "@workspace/hairline/components/button"
+import { Spinner } from "@workspace/hairline/components/spinner"
 
 import { ISLAND_PRIORITY } from "../constants"
 import { useIslandStore } from "../stores/use-island-store"
@@ -68,7 +68,7 @@ function buildOperationPayload(
       leading: (
         <span className={`dark inline-flex items-center ${iconToneClass}`}>
           {isLoading ? (
-            <Spinner className="size-3.5" />
+            <Spinner size="xs" />
           ) : (
             <StatusIcon className="size-4" />
           )}
@@ -97,7 +97,7 @@ function buildOperationPayload(
           className={`dark flex size-10 items-center justify-center rounded-full ${iconBadgeClass}`}
         >
           {isLoading ? (
-            <Spinner className="size-4" />
+            <Spinner size="sm" />
           ) : (
             <StatusIcon className="size-5" />
           )}
@@ -118,9 +118,9 @@ function buildOperationPayload(
       trailing: (
         <div className="dark flex h-10 items-center">
           {isLoading ? (
-            <Spinner className="size-4 text-muted-foreground" />
+            <Spinner size="sm" className="text-muted-foreground" />
           ) : (
-            <Badge variant={isError ? "destructive" : "secondary"}>
+            <Badge tone={isError ? "danger" : "neutral"}>
               {badgeLabel}
             </Badge>
           )}

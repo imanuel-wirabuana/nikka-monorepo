@@ -1,0 +1,15 @@
+// Hairline Icons · MIT License
+// Copyright (c) 2026 Hairline UI · https://hairlineui.com/icons
+
+import { HairlineIcon, type IconProps } from './icon-base';
+
+const o20 = '<path d="M4.75 11.25 C3.35 10.6 2.75 9.3 2.75 7.9 C2.75 6.3 4.05 5 5.75 4.8 C6.35 2.9 8.02 2.25 10 2.25 C13.08 2.25 15.2 4 15.3 6.3 C16.85 6.6 18.25 7.75 18.25 9.25 C18.25 10.35 17.45 11.2 16.35 11.5"/><path d="M7 11.5 L7 13.25 M10 12.75 L10 14.5 M14 11.5 L14 13.25"/><circle cx="7" cy="16" r="0.9" fill="currentColor" stroke="none"/><circle cx="10" cy="17.25" r="0.9" fill="currentColor" stroke="none"/><circle cx="14" cy="16" r="0.9" fill="currentColor" stroke="none"/>';
+const s20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M7 11.5 L7 13.25 M10 12.75 L10 14.5 M14 11.5 L14 13.25" stroke="#000" stroke-width="4.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M6 11.5 C4.2 11.5 2.75 9.95 2.75 7.9 C2.75 6.3 4.05 5 5.75 4.8 C6.35 2.9 8.02 2.25 10 2.25 C13.08 2.25 15.2 4 15.3 6.3 C16.85 6.6 18.25 7.75 18.25 9.25 C18.25 10.6 16.95 11.5 15.3 11.5 Z" fill="currentColor"/></g><path d="M7 11.5 L7 13.25 M10 12.75 L10 14.5 M14 11.5 L14 13.25"/><circle cx="7" cy="16" r="0.9" fill="currentColor" stroke="none"/><circle cx="10" cy="17.25" r="0.9" fill="currentColor" stroke="none"/><circle cx="14" cy="16" r="0.9" fill="currentColor" stroke="none"/>';
+const o16 = '<path d="M3.45 9 C2.33 8.48 1.85 7.44 1.85 6.32 C1.85 5.04 2.89 4 4.25 3.84 C4.73 2.32 6.27 1.8 8.25 1.8 C10.17 1.8 11.71 3.2 11.79 5.04 C13.03 5.28 14.15 6.2 14.15 7.4 C14.15 8.28 13.51 8.96 12.63 9.2"/><path d="M5.25 9.2 L5.25 10.6 M8.25 10.2 L8.25 11.6 M10.75 9.2 L10.75 10.6"/><circle cx="5.25" cy="12.8" r="1" fill="currentColor" stroke="none"/><circle cx="8.25" cy="13.8" r="1" fill="currentColor" stroke="none"/><circle cx="10.75" cy="12.8" r="1" fill="currentColor" stroke="none"/>';
+const s16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M5.25 9.2 L5.25 10.6 M8.25 10.2 L8.25 11.6 M10.75 9.2 L10.75 10.6" stroke="#000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M4.45 9.2 C3.01 9.2 1.85 7.96 1.85 6.32 C1.85 5.04 2.89 4 4.25 3.84 C4.73 2.32 6.27 1.8 8.25 1.8 C10.17 1.8 11.71 3.2 11.79 5.04 C13.03 5.28 14.15 6.2 14.15 7.4 C14.15 8.48 13.11 9.2 11.79 9.2 Z" fill="currentColor"/></g><path d="M5.25 9.2 L5.25 10.6 M8.25 10.2 L8.25 11.6 M10.75 9.2 L10.75 10.6"/><circle cx="5.25" cy="12.8" r="1" fill="currentColor" stroke="none"/><circle cx="8.25" cy="13.8" r="1" fill="currentColor" stroke="none"/><circle cx="10.75" cy="12.8" r="1" fill="currentColor" stroke="none"/>';
+const data = { o20, s20: s20, o16, s16: s16 };
+
+/** Cloud hail (Nature). Outline and Solid, drawn at 20 px and fitted to 16. */
+export function CloudHailIcon(props: IconProps) {
+  return <HairlineIcon {...props} data={data} />;
+}

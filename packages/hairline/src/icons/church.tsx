@@ -1,0 +1,15 @@
+// Hairline Icons · MIT License
+// Copyright (c) 2026 Hairline UI · https://hairlineui.com/icons
+
+import { HairlineIcon, type IconProps } from './icon-base';
+
+const o20 = '<path d="M10.64 2.11 L14.61 4.19 A0.77 0.77 0 0 1 15 4.87 L15 6.43 A0.51 0.51 0 0 0 15.24 6.88 L17.39 8.17 A1.29 1.29 0 0 1 18 9.30 L18 15.46 A1.54 1.54 0 0 1 16.61 17 L3.38 17 A1.54 1.54 0 0 1 2 15.46 L2 9.30 A1.29 1.29 0 0 1 2.60 8.17 L4.75 6.88 A0.51 0.51 0 0 0 5 6.43 L5 4.87 A0.77 0.77 0 0 1 5.38 4.19 L9.35 2.11 A1.03 1.03 0 0 1 10.64 2.11 Z"/><path d="M5 6.74 L5 17 M15 6.74 L15 17 M10 5.19 L10 9.82 M7.75 7 L12.25 7 M8 17 L8 14.17 A1.54 1.54 0 0 1 12 14.17 L12 17"/>';
+const s20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M5 6.74 L5 18.29 M15 6.74 L15 18.29 M10 5.19 L10 9.82 M7.75 7 L12.25 7 M8 18.29 L8 14.17 A1.54 1.54 0 0 1 12 14.17 L12 18.29" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M10.64 2.11 L14.61 4.19 A0.77 0.77 0 0 1 15 4.87 L15 6.43 A0.51 0.51 0 0 0 15.24 6.88 L17.39 8.17 A1.29 1.29 0 0 1 18 9.30 L18 15.46 A1.54 1.54 0 0 1 16.61 17 L3.38 17 A1.54 1.54 0 0 1 2 15.46 L2 9.30 A1.29 1.29 0 0 1 2.60 8.17 L4.75 6.88 A0.51 0.51 0 0 0 5 6.43 L5 4.87 A0.77 0.77 0 0 1 5.38 4.19 L9.35 2.11 A1.03 1.03 0 0 1 10.64 2.11 Z" fill="currentColor"/></g>';
+const o16 = '<path d="M8.57 1.84 L11.42 3.50 A0.61 0.61 0 0 1 11.75 4.05 L11.75 5.29 A0.41 0.41 0 0 0 11.95 5.66 L13.74 6.69 A1.03 1.03 0 0 1 14.25 7.59 L14.25 12.51 A1.23 1.23 0 0 1 13.09 13.75 L2.90 13.75 A1.23 1.23 0 0 1 1.75 12.51 L1.75 7.59 A1.03 1.03 0 0 1 2.25 6.69 L4.04 5.66 A0.41 0.41 0 0 0 4.25 5.29 L4.25 4.05 A0.61 0.61 0 0 1 4.57 3.50 L7.76 1.84 A0.82 0.82 0 0 1 8.57 1.84 Z"/><path d="M4.25 5.54 L4.25 13.75 M11.75 5.54 L11.75 13.75 M8.25 4.30 L8.25 8.00 M6.54 5.75 L9.45 5.75 M6.75 13.75 L6.75 11.49 A1.23 1.23 0 0 1 9.25 11.49 L9.25 13.75"/>';
+const s16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M4.25 5.54 L4.25 14.78 M11.75 5.54 L11.75 14.78 M8.25 4.30 L8.25 8.00 M6.54 5.75 L9.45 5.75 M6.75 14.78 L6.75 11.49 A1.23 1.23 0 0 1 9.25 11.49 L9.25 14.78" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M8.57 1.84 L11.42 3.50 A0.61 0.61 0 0 1 11.75 4.05 L11.75 5.29 A0.41 0.41 0 0 0 11.95 5.66 L13.74 6.69 A1.03 1.03 0 0 1 14.25 7.59 L14.25 12.51 A1.23 1.23 0 0 1 13.09 13.75 L2.90 13.75 A1.23 1.23 0 0 1 1.75 12.51 L1.75 7.59 A1.03 1.03 0 0 1 2.25 6.69 L4.04 5.66 A0.41 0.41 0 0 0 4.25 5.29 L4.25 4.05 A0.61 0.61 0 0 1 4.57 3.50 L7.76 1.84 A0.82 0.82 0 0 1 8.57 1.84 Z" fill="currentColor"/></g>';
+const data = { o20, s20: s20, o16, s16: s16 };
+
+/** Church (Navigation). Outline and Solid, drawn at 20 px and fitted to 16. */
+export function ChurchIcon(props: IconProps) {
+  return <HairlineIcon {...props} data={data} />;
+}

@@ -1,0 +1,15 @@
+// Hairline Icons · MIT License
+// Copyright (c) 2026 Hairline UI · https://hairlineui.com/icons
+
+import { HairlineIcon, type IconProps } from './icon-base';
+
+const o20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M2.53 2.93 L17.46 17.06" stroke="#000" stroke-width="4.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M7.78 4 L12.21 4 C17.17 4 18 4.77 18 9.42 L18 10.57 C18 15.23 17.17 16 12.21 16 L7.78 16 C2.82 16 2 15.23 2 10.57 L2 9.42 C2 4.77 2.82 4 7.78 4 Z"/><path d="M4.13 8.25 L9.28 11.32 A1.33 1.33 0 0 0 10.71 11.32 L15.86 8.25"/></g><path d="M2.53 2.93 L17.46 17.06"/>';
+const s20 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M2.53 2.93 L17.46 17.06" stroke="#000" stroke-width="4.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M4.13 8.25 L9.28 11.32 A1.33 1.33 0 0 0 10.71 11.32 L15.86 8.25" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M7.78 4 L12.21 4 C17.17 4 18 4.77 18 9.42 L18 10.57 C18 15.23 17.17 16 12.21 16 L7.78 16 C2.82 16 2 15.23 2 10.57 L2 9.42 C2 4.77 2.82 4 7.78 4 Z" fill="currentColor"/></g><path d="M2.53 2.93 L17.46 17.06"/>';
+const o16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M2.16 1.89 L13.83 14.10" stroke="#000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M6.27 2.75 L9.72 2.75 C13.60 2.75 14.25 3.42 14.25 7.49 L14.25 8.50 C14.25 12.57 13.60 13.25 9.72 13.25 L6.27 13.25 C2.39 13.25 1.75 12.57 1.75 8.50 L1.75 7.49 C1.75 3.42 2.39 2.75 6.27 2.75 Z"/><path d="M3.41 6.46 L7.44 9.15 A1.06 1.06 0 0 0 8.55 9.15 L12.58 6.46"/></g><path d="M2.16 1.89 L13.83 14.10"/>';
+const s16 = '<mask id="__ID__0" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" stroke="none"><rect width="16" height="16" fill="#fff"/><path d="M2.16 1.89 L13.83 14.10" stroke="#000" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M3.41 6.46 L7.44 9.15 A1.06 1.06 0 0 0 8.55 9.15 L12.58 6.46" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#__ID__0)"><path d="M6.27 2.75 L9.72 2.75 C13.60 2.75 14.25 3.42 14.25 7.49 L14.25 8.50 C14.25 12.57 13.60 13.25 9.72 13.25 L6.27 13.25 C2.39 13.25 1.75 12.57 1.75 8.50 L1.75 7.49 C1.75 3.42 2.39 2.75 6.27 2.75 Z" fill="currentColor"/></g><path d="M2.16 1.89 L13.83 14.10"/>';
+const data = { o20, s20: s20, o16, s16: s16 };
+
+/** Mail off (Communication). Outline and Solid, drawn at 20 px and fitted to 16. */
+export function MailOffIcon(props: IconProps) {
+  return <HairlineIcon {...props} data={data} />;
+}

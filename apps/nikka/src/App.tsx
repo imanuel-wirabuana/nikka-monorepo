@@ -4,8 +4,9 @@ import {
   runOperation,
   useDailyRoutineStore,
 } from "@workspace/island"
-import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
+import { Button } from "@workspace/hairline/components/button"
+import { Kbd } from "@workspace/hairline/components/kbd"
+import { Spinner } from "@workspace/hairline/components/spinner"
 import { useDetectDevice } from "@workspace/ui/hooks/use-detect-device"
 
 import { MobileRedirectPage } from "@/components/mobile-redirect-page"
@@ -27,7 +28,7 @@ export function App() {
   if (loading) {
     return (
       <div className="flex min-h-svh items-center justify-center p-6">
-        <Spinner className="size-5" />
+        <Spinner size="md" />
       </div>
     )
   }
@@ -36,8 +37,10 @@ export function App() {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
         <AuthCard appName="Nikka" />
-        <div className="text-muted-foreground font-mono text-xs">
-          (Press <kbd>d</kbd> to toggle dark mode)
+        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+          <span>Press</span>
+          <Kbd keys="d" live size="sm" />
+          <span>to toggle dark mode</span>
         </div>
       </div>
     )
@@ -108,8 +111,10 @@ export function App() {
             </Button>
           </div>
         </div>
-        <div className="text-muted-foreground font-mono text-xs">
-          (Press <kbd>d</kbd> to toggle dark mode)
+        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+          <span>Press</span>
+          <Kbd keys="d" live size="sm" />
+          <span>to toggle dark mode</span>
         </div>
       </div>
     </div>

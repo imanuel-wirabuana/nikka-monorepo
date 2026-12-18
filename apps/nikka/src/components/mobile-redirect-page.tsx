@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { Kbd } from "@workspace/hairline/components/kbd"
 import { confirmAction, useConfirmationStore } from "@workspace/island"
 
 const NIKKA_PWA_URL =
@@ -29,8 +30,10 @@ export function MobileRedirectPage() {
       <p className="text-sm text-muted-foreground">
         Nikka Web is built for desktop. Use the island above to open Nikka PWA.
       </p>
-      <div className="text-muted-foreground font-mono text-xs">
-        (Press <kbd>d</kbd> to toggle dark mode)
+      <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+        <span>Press</span>
+        <Kbd keys="d" live size="sm" />
+        <span>to toggle dark mode</span>
       </div>
     </div>
   )

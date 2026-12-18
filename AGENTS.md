@@ -14,13 +14,13 @@ This file is the source of truth for AI agents and contributors working in the *
   - Introduce new scripts, tooling, conventions, or architectural patterns.
 - Keep descriptions factual and aligned with the actual files in the repository.
 
-### 1. Always Utilize shadcn/ui Components
-- **Always** use components from `@workspace/ui/components/*` (shadcn/ui, `base-luma` style, built on `@base-ui/react` and `lucide-react`) for all UI elements instead of hand-rolling custom primitives or introducing competing UI libraries.
-- If a required component does not exist in `packages/ui/src/components/`, install it into the shared UI package before building custom markup:
+### 1. Always Utilize Hairline UI Components
+- **Always** use components from `@workspace/hairline/components/*` (Hairline UI), icons from `@workspace/hairline/icons/*` (static & `live-*` animated icons, or `lucide-react` when needed), and the mascot from `@workspace/hairline/mascot` for all UI elements instead of hand-rolling custom primitives or introducing competing UI libraries.
+- If a newly released Hairline UI component is needed, install or update it into `packages/hairline`:
   ```bash
-  bunx --bun shadcn@latest add <component> -c apps/nikka
+  bunx --bun shadcn@latest add @hairline/<component> -c packages/hairline
   ```
-- Import shared UI components from `@workspace/ui/components/<name>` and icons from `lucide-react`.
+- Only fall back to `@workspace/ui/components/*` (shadcn/ui `base-luma`) if Hairline UI does not provide a required primitive. Continue using `@workspace/ui` for shared theme styles (`globals.css`), hooks (`useDetectDevice`, etc.), and `islandcn`.
 
 ### 2. Prioritize Utilizing Zustand When State Is Needed
 - Whenever client-side, cross-component, or shared UI/domain state is needed, **prioritize Zustand (`zustand` v5)** over prop-drilling or new React Context providers.
@@ -48,7 +48,7 @@ This file is the source of truth for AI agents and contributors working in the *
 ### Tech Stack & Tooling
 - **Monorepo:** Turborepo (`turbo`) + Bun workspaces (`bun@1.4.2`, catalog dependencies in root `package.json`)
 - **Framework:** React `19.3.1`, Vite `8`, TypeScript `~6.0.2`
-- **Styling & UI:** Tailwind CSS `v4` (`@tailwindcss/vite`), shadcn/ui (`base-luma`, `@base-ui/react`, `lucide-react`, `@fontsource-variable/outfit`)
+- **Styling & UI:** Tailwind CSS `v4` (`@tailwindcss/vite`), Hairline UI (`@workspace/hairline` — primary UI components, static/live icons & WebGL2 mascot), shadcn/ui (`@workspace/ui` — `base-luma` theme tokens, hooks, `islandcn`, and fallback primitives), `lucide-react`, `@fontsource-variable/outfit`
 - **State & Data:** Zustand `v5`, TanStack React Query `v5`
 - **Backend / Auth:** Supabase (`@supabase/supabase-js` `v2`)
 - **Dynamic Island:** `islandcn` core engine (`@workspace/ui/lib/island`) bridged to Zustand (`@workspace/island`)
@@ -64,6 +64,7 @@ nikka/
 │   └── nikka-pwa/       # Mobile Progressive Web App (port 5175)
 ├── packages/
 │   ├── auth/            # @workspace/auth — Supabase AuthProvider, useAuth, AuthCard
+│   ├── hairline/        # @workspace/hairline — Hairline UI free components, static/live icons & WebGL2 mascot
 │   ├── island/          # @workspace/island — Zustand island bridge, stores & activities
 │   └── ui/              # @workspace/ui — shadcn/ui components, hooks, globals.css, islandcn core
 ├── .env                 # Shared root env (loaded by all apps via Vite envDir: "../..")
@@ -126,11 +127,20 @@ All three apps (`apps/*/src/main.tsx`) share the same provider hierarchy:
      - `IslandStoreBridge` — Auth-guarded by default (`requireAuth = true` via `@workspace/auth`); mounts `<Island placement="viewport" />` and all shared global predefined activities (`<DailyRoutineActivity />`, `<OperationActivity />`, `<ConfirmationActivity />`) when `!loading && Boolean(user)`, allows mounting `<Island />` + `<ConfirmationActivity />` only when an `allowUnauthenticated: true` confirmation prompt is active (keeping `AuthCard` island-free), registers `useIslandActions()` into `useIslandStore`, syncs `presentation` and `activeIds`, and resets authenticated island Zustand stores on sign-out.
      - `useIslandStore` — Zustand store exposing imperative island controls (`start`, `update`, `end`, `expand`, `collapse`, `clearAll`) and state (`api`, `presentation`, `activeIds`).
      - `useOperationStore` / `notifyOperation` / `runOperation` — Predefined multi-operation Zustand store & imperative helpers (`loading`/`success`/`error`/`info` states with auto-dismiss). Each operation registers its own `islandcn` activity so 3+ concurrent operations queue natively in FIFO order.
-     - `OperationActivity` — Predefined headless activity syncing `useOperationStore` to `islandcn` with capsule-friendly compact slots (`ISLAND_PRIORITY.OPERATION`), shadcn `Button`, `Badge`, `Spinner`.
+     - `OperationActivity` — Predefined headless activity syncing `useOperationStore` to `islandcn` with capsule-friendly compact slots (`ISLAND_PRIORITY.OPERATION`), Hairline UI `Button`, `Badge`, `Spinner`.
      - `useConfirmationStore` / `confirmAction` — Predefined reusable Zustand store & imperative Promise helper (`ask`, `confirm`, `cancel`, `dismiss`) supporting `default`/`destructive` variants, 1-button (`cancelLabel: null`) or 2-button prompts, custom `compactLabel`, optional `allowUnauthenticated`, async `onConfirm` loading/error states, and toast-like auto-dismiss.
-     - `ConfirmationActivity` — Predefined headless activity syncing `useConfirmationStore` to `islandcn` (`ISLAND_PRIORITY.CONFIRMATION`, expands immediately on ask, uses shadcn `Button`, `Badge`, `Spinner`).
+     - `ConfirmationActivity` — Predefined headless activity syncing `useConfirmationStore` to `islandcn` (`ISLAND_PRIORITY.CONFIRMATION`, expands immediately on ask, uses Hairline UI `Button`, `Badge`, `Spinner`).
      - `useDailyRoutineStore` — Predefined Zustand domain store managing a 5-habit daily routine with `start`, `completeNext`, `end`, and 3.5s auto-dismiss on completion.
-     - `DailyRoutineActivity` — Predefined headless activity syncing `useDailyRoutineStore` to `islandcn` (`ISLAND_PRIORITY.ONGOING`, `IslandNumber`, `IslandProgress`, shadcn `Badge` & `Button`).
+     - `DailyRoutineActivity` — Predefined headless activity syncing `useDailyRoutineStore` to `islandcn` (`ISLAND_PRIORITY.ONGOING`, `IslandNumber`, `IslandProgress`, Hairline UI `Badge` & `Button`).
+
+4. **`packages/hairline` (`@workspace/hairline`)**
+   - Primary UI component library across all Nikka apps and shared packages, containing the full free **Hairline UI** (`https://hairlineui.com`) registry kept isolated from `@workspace/ui` (avoiding 33 filename collisions).
+   - Configured with `@hairline` registry in `packages/hairline/components.json` (`bunx --bun shadcn@latest add @hairline/<name> -c packages/hairline`).
+   - Exports:
+     - `./components/*` — All 314 free Hairline UI components (437 source files)
+     - `./icons/*` — All 1,201 static icons (`icon-base.tsx` + `<name>.tsx`) and 90 live animated icons (`icon-live.tsx` + `live-<name>.tsx`)
+     - `./mascot` — Free WebGL2 starter mascot (*Munch the Plush Cat*, zero Three.js)
+     - `./styles.css` — Consolidated Hairline `@keyframes` (automatically imported and scanned via `@source` in `packages/ui/src/styles/globals.css`)
 
 ---
 
