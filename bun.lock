@@ -109,6 +109,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@supabase/supabase-js": "catalog:",
+        "@tanstack/react-query": "catalog:",
         "@workspace/hairline": "workspace:*",
         "@workspace/ui": "workspace:*",
         "react": "catalog:",

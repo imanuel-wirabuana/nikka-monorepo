@@ -6,6 +6,8 @@ import type {
   PresentationKind,
 } from "@workspace/ui/lib/island"
 
+import { IDLE_ACTIVITY_ID } from "../constants"
+
 export interface IslandStoreState {
   api: IslandApi | null
   presentation: PresentationKind
@@ -33,7 +35,12 @@ export const useIslandStore = create<IslandStoreState>((set, get) => ({
   syncSnapshot: (presentation, activeIds) => set({ presentation, activeIds }),
 
   start: (options) => {
-    get().api?.start(options)
+    const api = get().api
+    if (!api) return
+    if (options.id !== IDLE_ACTIVITY_ID) {
+      api.end(IDLE_ACTIVITY_ID)
+    }
+    api.start(options)
   },
   update: (id, update) => {
     get().api?.update(id, update)

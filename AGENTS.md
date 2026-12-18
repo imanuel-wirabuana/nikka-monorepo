@@ -16,7 +16,8 @@ This file is the source of truth for AI agents and contributors working in the *
 
 ### 1. Always Utilize Hairline UI Components
 - **Always** use components from `@workspace/hairline/components/*` (Hairline UI), icons from `@workspace/hairline/icons/*` (static & `live-*` animated icons, or `lucide-react` when needed), and the mascot from `@workspace/hairline/mascot` for all UI elements instead of hand-rolling custom primitives or introducing competing UI libraries.
-- If a newly released Hairline UI component is needed, install or update it into `packages/hairline`:
+- Consult [`packages/hairline/COMPONENTS.md`](packages/hairline/COMPONENTS.md) for the complete catalog of installed Hairline UI components, live animated icons, static icons, and mascot exports.
+- If a newly released Hairline UI component is needed, install or update it into `packages/hairline` (and update `packages/hairline/COMPONENTS.md`):
   ```bash
   bunx --bun shadcn@latest add @hairline/<component> -c packages/hairline
   ```
@@ -38,8 +39,31 @@ This file is the source of truth for AI agents and contributors working in the *
   - **Split & Queuing conventions:**
     - `islandcn` automatically splits when 2 activities run concurrently (highest `priority` → attached pill; next → `62.18 pt` detached capsule).
     - **Let 3+ concurrent activities queue natively** in `islandcn` (leave `group` unset unless strict single-slot handoff is explicitly desired) — queued activities stay live in `island.activities`, alert briefly on `alert: true`, and automatically promote into the split as higher-priority/earlier activities finish.
-    - Use `ISLAND_PRIORITY` from `@workspace/island` (`CONFIRMATION: 100`, `ONGOING: 20`, `OPERATION: 10`) so wider trailing content sits in the attached pill and compact 1–2 char / icon trailing content sits in the detached capsule. Always provide a crisp single-icon `minimal` fallback.
+    - Use `ISLAND_PRIORITY` from `@workspace/island` (`CONFIRMATION: 100`, `ONGOING: 20`, `OPERATION: 10`, `IDLE: 0`) so wider trailing content sits in the attached pill and compact 1–2 char / icon trailing content sits in the detached capsule. Always provide a crisp single-icon `minimal` fallback.
   - Always apply the `dark` class to rendered island slot content so shadcn/ui CSS variables (`text-foreground`, `text-muted-foreground`, `bg-muted`, `var(--primary)`, etc.) render with proper contrast on the dark island pill.
+
+### 4. Single-Viewport Only (`apps/nikka` Web View, No Page Overflow)
+- **`apps/nikka` MUST fit strictly within a single viewport** (`h-dvh w-full overflow-hidden flex flex-col`) with `body` locked to `overflow-hidden` in `apps/nikka/index.html` — never allow document/page-level scrolling or overflow.
+- All layout children inside the shell must use `min-h-0` and `overflow-hidden` (bounded internal scrolling inside a specific sub-pane is only allowed when explicitly required, never overflowing the outer viewport).
+- Always reserve top-center clearance in the header for the `islandcn` viewport Dynamic Island pill so header controls never collide with active or expanded island states.
+
+### 5. Use Tabs for Navigation (`apps/nikka`)
+- Primary navigation in `apps/nikka` MUST use Hairline UI tabs (`@workspace/hairline/components/tabs` or `@workspace/hairline/components/liquid-tabs`) rather than sidebars or multi-page scrolling layouts.
+- Manage active tab state in a Zustand store (`apps/nikka/src/stores/use-nav-store.ts`) per Rule #2.
+
+### 6. Strictly Enforce Separation of Concerns (SoC) Architecture
+- **Strict Layer Boundaries (No Cross-Layer Leakage):**
+  - **UI / Presentation (`components/`, `features/<name>/components/`):** Purely declarative rendering and event delegation. MUST NOT call Supabase (`supabase.from(...)`), `fetch`, browser redirects, or `islandcn` side effects directly.
+  - **Orchestration / Hooks (`hooks/`, `features/<name>/hooks/`):** Bridge UI to remote state via **`@tanstack/react-query`** (`useQuery` for reads, `useMutation` for writes — never raw `useEffect` + `useState` fetching), client state via **Zustand**, and user feedback via **`@workspace/island`** (`runOperation`, `confirmAction`).
+  - **Client State (`stores/`, `features/<name>/stores/`):** Focused Zustand v5 stores strictly for client/UI orchestration state — zero JSX and zero direct UI rendering.
+  - **Data Access / Services (`services/`, `features/<name>/services/`):** Pure TypeScript modules encapsulating all Supabase queries, mutations, realtime subscriptions, and external API calls. Zero React imports, zero JSX, and zero UI/`islandcn` calls.
+  - **Domain Logic & Pure Utilities (`lib/`, `utils/`, `types/`):** Framework-agnostic pure functions, formatters, validators, constants, query-key factories, and types — zero React hooks or side effects.
+  - **Composition Roots (`App.tsx`, `main.tsx`):** Thin wiring layers only (providers, top-level gating, mounting feature shells) — no inline business logic, data fetching, or orchestration.
+- **Strict One-Way Dependency Flow:**
+  - `Shell / App` → `UI Components` → `Hooks (React Query / Island) & Stores (Zustand)` → `Services (Supabase/API)` → `Lib & Types`
+  - Lower layers MUST NEVER import from higher layers.
+- **Feature Modularity & Single Responsibility:**
+  - Organize growing domains under `src/features/<feature>/` (`components/`, `hooks/`, `services/`, `stores/`, `types.ts`) and keep every file, hook, and component focused on a single responsibility.
 
 ---
 
@@ -75,20 +99,20 @@ nikka/
 ### Apps
 
 1. **`apps/nikka`** (`http://localhost:5173`)
-   - Main desktop web application.
+   - Main desktop web application — strictly single-viewport (`h-dvh overflow-hidden`, `body.overflow-hidden`).
    - Detects mobile devices via `useDetectDevice()` and renders `MobileRedirectPage` on mobile (prompts **Go to Nikka PWA** inside `islandcn` via `confirmAction` with `allowUnauthenticated: true`).
    - Auth-gated via `@workspace/auth` (`AuthCard` when signed out).
-   - Currently includes demo integrations for `@workspace/island`'s `useDailyRoutineStore` (`Start Morning Routine`, `Complete Next`, `End Routine`), `runOperation` (`Run Background Sync` — demonstrates split & 3+ activity queuing), `confirmAction` on Sign Out, and dark mode toggle (`d` key via `ThemeProvider`).
+   - Authenticated shell features a fixed-height `AppHeader` (`BrandLogo` using Hairline `LiveGenerateIcon`, `TextMorph`, and `Badge`, plus compact `Avatar` `DropdownMenu` with theme toggle, Settings, and Sign Out via `confirmAction`, with top-center clearance for `islandcn`) and Zustand-backed Hairline `Tabs` navigation (`useNavStore`) across **My Routine**, **Explore Modules**, and **Settings**.
 
 2. **`apps/nikka-admin`** (`http://localhost:5174`)
    - Admin dashboard application.
-   - Auth-gated via `@workspace/auth` plus role verification via `src/hooks/use-is-admin.ts` (Sign Out uses `@workspace/island`'s `confirmAction`).
-   - `useIsAdmin` queries Supabase table `public.user_metadatas` (`user_id`, `metadata.role === "admin"`, `deleted_at IS NULL`) and subscribes to realtime `postgres_changes` for live role updates. Non-admin users see `NotAdminPage`, which presents **Go to Nikka** and **Sign Out** actions inside `islandcn` via `confirmAction`.
+   - Auth-gated via `@workspace/auth` plus role verification via `src/hooks/use-is-admin.ts` (`useQuery` + realtime cache sync backed by pure `src/services/user-metadata.service.ts`), with sign-out (`useAdminSignOut` via `useMutation` + `confirmAction`) and non-admin prompt (`useNotAdminPrompt`) separated from presentational views.
+   - `user-metadata.service.ts` queries Supabase table `public.user_metadatas` (`user_id`, `metadata.role === "admin"`, `deleted_at IS NULL`) and subscribes to realtime `postgres_changes` for live role updates. Non-admin users see `NotAdminPage`, which presents **Go to Nikka** and **Sign Out** actions inside `islandcn` via `confirmAction`.
 
 3. **`apps/nikka-pwa`** (`http://localhost:5175`)
    - Mobile Progressive Web App (`public/manifest.webmanifest`).
-   - Detects non-mobile devices via `useDetectDevice()` and renders `DesktopRedirectPage` on desktop (prompts **Go to Nikka Web** inside `islandcn` via `confirmAction` with `allowUnauthenticated: true`).
-   - Auth-gated via `@workspace/auth` (Sign Out uses `@workspace/island`'s `confirmAction`).
+   - Detects non-mobile devices via `useDetectDevice()` and renders `DesktopRedirectPage` on desktop (orchestrated via `useDesktopRedirect` prompting **Go to Nikka Web** inside `islandcn` via `confirmAction` with `allowUnauthenticated: true`).
+   - Auth-gated via `@workspace/auth` (Sign Out orchestrated via `useSignOut` using `useMutation` + `@workspace/island`'s `confirmAction`).
 
 > **Note:** `README.md` references `apps/nikka-worker`, which is not currently present in `apps/`.
 
@@ -113,18 +137,19 @@ All three apps (`apps/*/src/main.tsx`) share the same provider hierarchy:
    - Exports:
      - `./globals.css` — Tailwind v4 theme & CSS variables
      - `./components/*` — Full suite of shadcn/ui components (including `accordion`, `alert`, `alert-dialog`, `avatar`, `badge`, `button`, `calendar`, `card`, `chart`, `combobox`, `command`, `dialog`, `drawer`, `dropdown-menu`, `field`, `input`, `popover`, `progress`, `select`, `sheet`, `sidebar`, `skeleton`, `spinner`, `switch`, `table`, `tabs`, `tooltip`, etc.)
-     - `./hooks/*` — `use-detect-device.ts`, `use-mobile.ts`, `use-highlighted-code.ts`
+     - `./hooks/*` — `use-battery.ts`, `use-detect-device.ts`, `use-mobile.ts`, `use-highlighted-code.ts`
      - `./lib/highlighter` — Shiki syntax highlighter
      - `./lib/island` — Full `islandcn` engine (`IslandProvider`, `Island`, `IslandView`, `useIsland`, `useIslandActions`, `useIslandReducedMotion`, `IslandNumber`, `IslandProgress`, spring/choreography/metrics/motion engine; see `packages/ui/src/lib/island/README.md`)
 
 2. **`packages/auth` (`@workspace/auth`)**
    - Exports `AuthProvider`, `useAuth`, `AuthCard`, and related types.
-   - Wraps Supabase email/password auth (`signIn`, `signUp`, `signOut`, session tracking).
+   - Follows SoC: pure Supabase data-access service (`src/services/auth.service.ts`), React Query `useMutation` form hook (`src/hooks/use-auth-form.ts`), and presentational `AuthCard`.
 
 3. **`packages/island` (`@workspace/island`)**
    - Exports:
-     - `ISLAND_PRIORITY` — Shared priority tiers (`CONFIRMATION: 100`, `ONGOING: 20`, `OPERATION: 10`) governing attached pill vs. detached capsule placement in split mode.
-     - `IslandStoreBridge` — Auth-guarded by default (`requireAuth = true` via `@workspace/auth`); mounts `<Island placement="viewport" />` and all shared global predefined activities (`<DailyRoutineActivity />`, `<OperationActivity />`, `<ConfirmationActivity />`) when `!loading && Boolean(user)`, allows mounting `<Island />` + `<ConfirmationActivity />` only when an `allowUnauthenticated: true` confirmation prompt is active (keeping `AuthCard` island-free), registers `useIslandActions()` into `useIslandStore`, syncs `presentation` and `activeIds`, and resets authenticated island Zustand stores on sign-out.
+     - `ISLAND_PRIORITY` — Shared priority tiers (`CONFIRMATION: 100`, `ONGOING: 20`, `OPERATION: 10`, `IDLE: 0`) governing attached pill vs. detached capsule placement in split mode.
+     - `IslandStoreBridge` — Auth-guarded by default (`requireAuth = true` via `@workspace/auth`); mounts `<Island placement="viewport" />` and all shared global predefined activities (`<IdleActivity />`, `<DailyRoutineActivity />`, `<OperationActivity />`, `<ConfirmationActivity />`) when `!loading && Boolean(user)`, allows mounting `<Island />` + `<ConfirmationActivity />` only when an `allowUnauthenticated: true` confirmation prompt is active (keeping `AuthCard` island-free), registers `useIslandActions()` into `useIslandStore`, syncs `presentation` and `activeIds`, and resets authenticated island Zustand stores on sign-out.
+     - `IdleActivity` — Predefined default/idle ambient activity (`ISLAND_PRIORITY.IDLE`) that automatically yields when any other activity starts and resumes silently in compact mode after `IDLE_RESUME_DELAY_MS` (`800ms`) once all other activities end; displays time-based `SunIcon`/`MoonIcon` + live `HH:MM` clock in compact mode, and greeting (`Good morning`/`Good afternoon`/`Good evening`), full date/time, and top-right battery indicator (`useBattery`, Hairline battery icons + `Badge`) when expanded.
      - `useIslandStore` — Zustand store exposing imperative island controls (`start`, `update`, `end`, `expand`, `collapse`, `clearAll`) and state (`api`, `presentation`, `activeIds`).
      - `useOperationStore` / `notifyOperation` / `runOperation` — Predefined multi-operation Zustand store & imperative helpers (`loading`/`success`/`error`/`info` states with auto-dismiss). Each operation registers its own `islandcn` activity so 3+ concurrent operations queue natively in FIFO order.
      - `OperationActivity` — Predefined headless activity syncing `useOperationStore` to `islandcn` with capsule-friendly compact slots (`ISLAND_PRIORITY.OPERATION`), Hairline UI `Button`, `Badge`, `Spinner`.
@@ -136,10 +161,11 @@ All three apps (`apps/*/src/main.tsx`) share the same provider hierarchy:
 4. **`packages/hairline` (`@workspace/hairline`)**
    - Primary UI component library across all Nikka apps and shared packages, containing the full free **Hairline UI** (`https://hairlineui.com`) registry kept isolated from `@workspace/ui` (avoiding 33 filename collisions).
    - Configured with `@hairline` registry in `packages/hairline/components.json` (`bunx --bun shadcn@latest add @hairline/<name> -c packages/hairline`).
+   - Full component, icon, and mascot catalog: [`packages/hairline/COMPONENTS.md`](packages/hairline/COMPONENTS.md) (kept out of `AGENTS.md` to keep agent context lightweight).
    - Exports:
-     - `./components/*` — All 314 free Hairline UI components (437 source files)
-     - `./icons/*` — All 1,201 static icons (`icon-base.tsx` + `<name>.tsx`) and 90 live animated icons (`icon-live.tsx` + `live-<name>.tsx`)
-     - `./mascot` — Free WebGL2 starter mascot (*Munch the Plush Cat*, zero Three.js)
+     - `./components/*` — 347 exportable `.tsx` Hairline UI component modules (+ 91 internal `.ts` helper/type/art modules; 438 files total)
+     - `./icons/*` — 1,291 `.tsx` icon modules: 1,200 static icons (`icon-base` + `<name>`) and 89 live animated icons (`icon-live` + `live-<name>`)
+     - `./mascot` — Free WebGL2 starter mascot (*Munch the Plush Cat*, zero Three.js; exports `Mascot`, `StarterMascotMood`, `StarterMascotProps`)
      - `./styles.css` — Consolidated Hairline `@keyframes` (automatically imported and scanned via `@source` in `packages/ui/src/styles/globals.css`)
 
 ---

@@ -8,6 +8,7 @@ export {
 } from "./island-store-bridge"
 export { ConfirmationActivity } from "./activities/confirmation-activity"
 export { DailyRoutineActivity } from "./activities/daily-routine-activity"
+export { IdleActivity } from "./activities/idle-activity"
 export { OperationActivity } from "./activities/operation-activity"
 export {
   useIslandStore,

@@ -14,10 +14,16 @@ import type {
   User,
 } from "@supabase/supabase-js"
 
-export interface AuthResult {
-  error: AuthError | null
-  needsEmailConfirmation?: boolean
-}
+import {
+  getAuthSession,
+  signInWithEmail,
+  signOutSession,
+  signUpWithEmail,
+  subscribeAuthSession,
+  type AuthServiceResult,
+} from "./services/auth.service"
+
+export type AuthResult = AuthServiceResult
 
 export interface AuthContextValue {
   session: Session | null
@@ -42,15 +48,13 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
   useEffect(() => {
     let mounted = true
 
-    client.auth.getSession().then(({ data }) => {
+    void getAuthSession(client).then((initialSession) => {
       if (!mounted) return
-      setSession(data.session)
+      setSession(initialSession)
       setLoading(false)
     })
 
-    const {
-      data: { subscription },
-    } = client.auth.onAuthStateChange((_event, nextSession) => {
+    const unsubscribe = subscribeAuthSession(client, (nextSession) => {
       if (!mounted) return
       setSession(nextSession)
       setLoading(false)
@@ -58,39 +62,21 @@ export function AuthProvider({ client, children }: AuthProviderProps) {
 
     return () => {
       mounted = false
-      subscription.unsubscribe()
+      unsubscribe()
     }
   }, [client])
 
   const signIn = useCallback(
-    async (email: string, password: string): Promise<AuthResult> => {
-      const { error } = await client.auth.signInWithPassword({
-        email,
-        password,
-      })
-      return { error }
-    },
+    (email: string, password: string) => signInWithEmail(client, email, password),
     [client]
   )
 
   const signUp = useCallback(
-    async (email: string, password: string): Promise<AuthResult> => {
-      const { data, error } = await client.auth.signUp({
-        email,
-        password,
-      })
-      return {
-        error,
-        needsEmailConfirmation: !error && !data.session,
-      }
-    },
+    (email: string, password: string) => signUpWithEmail(client, email, password),
     [client]
   )
 
-  const signOut = useCallback(async () => {
-    const { error } = await client.auth.signOut()
-    return { error }
-  }, [client])
+  const signOut = useCallback(() => signOutSession(client), [client])
 
   const value = useMemo<AuthContextValue>(
     () => ({

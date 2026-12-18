@@ -1,15 +1,16 @@
 import { AuthCard, useAuth } from "@workspace/auth"
-import { confirmAction } from "@workspace/island"
 import { Button } from "@workspace/hairline/components/button"
 import { Kbd } from "@workspace/hairline/components/kbd"
 import { Spinner } from "@workspace/hairline/components/spinner"
 
 import { NotAdminPage } from "@/components/not-admin-page"
+import { useAdminSignOut } from "@/hooks/use-admin-sign-out"
 import { useIsAdmin } from "@/hooks/use-is-admin"
 
 export function App() {
-  const { user, loading: authLoading, signOut } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const { isAdmin, loading: roleLoading } = useIsAdmin(user?.id ?? null)
+  const handleSignOut = useAdminSignOut()
 
   if (authLoading || (user && roleLoading)) {
     return (
@@ -23,31 +24,13 @@ export function App() {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
         <AuthCard appName="Nikka Admin" />
-        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+        <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
           <span>Press</span>
           <Kbd keys="d" live size="sm" />
           <span>to toggle dark mode</span>
         </div>
       </div>
     )
-  }
-
-  const handleSignOut = (onCancel?: () => void) => {
-    void confirmAction({
-      title: "Sign out of Nikka Admin?",
-      description: user?.email ? `You are signed in as ${user.email}` : undefined,
-      confirmLabel: "Sign Out",
-      cancelLabel: "Stay",
-      variant: "destructive",
-      confirmedMessage: "Signed out",
-      onCancel,
-      onConfirm: async () => {
-        const { error } = await signOut()
-        if (error) {
-          throw error
-        }
-      },
-    })
   }
 
   if (!isAdmin) {
@@ -70,7 +53,7 @@ export function App() {
             Sign Out
           </Button>
         </div>
-        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+        <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
           <span>Press</span>
           <Kbd keys="d" live size="sm" />
           <span>to toggle dark mode</span>

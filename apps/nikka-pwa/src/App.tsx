@@ -1,15 +1,16 @@
 import { AuthCard, useAuth } from "@workspace/auth"
-import { confirmAction } from "@workspace/island"
 import { Button } from "@workspace/hairline/components/button"
 import { Kbd } from "@workspace/hairline/components/kbd"
 import { Spinner } from "@workspace/hairline/components/spinner"
 import { useDetectDevice } from "@workspace/ui/hooks/use-detect-device"
 
 import { DesktopRedirectPage } from "@/components/desktop-redirect-page"
+import { useSignOut } from "@/hooks/use-sign-out"
 
 export function App() {
   const { isMobile } = useDetectDevice()
-  const { user, loading, signOut } = useAuth()
+  const { user, loading } = useAuth()
+  const handleSignOut = useSignOut()
 
   if (!isMobile) {
     return <DesktopRedirectPage />
@@ -27,7 +28,7 @@ export function App() {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6">
         <AuthCard appName="Nikka PWA" />
-        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+        <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
           <span>Press</span>
           <Kbd keys="d" live size="sm" />
           <span>to toggle dark mode</span>
@@ -44,32 +45,11 @@ export function App() {
           <p className="text-muted-foreground">
             Signed in as <span className="text-foreground">{user.email}</span>
           </p>
-          <Button
-            variant="outline"
-            className="mt-3"
-            onClick={() => {
-              void confirmAction({
-                title: "Sign out of Nikka PWA?",
-                description: user.email
-                  ? `You are signed in as ${user.email}`
-                  : undefined,
-                confirmLabel: "Sign Out",
-                cancelLabel: "Stay",
-                variant: "destructive",
-                confirmedMessage: "Signed out",
-                onConfirm: async () => {
-                  const { error } = await signOut()
-                  if (error) {
-                    throw error
-                  }
-                },
-              })
-            }}
-          >
+          <Button variant="outline" className="mt-3" onClick={handleSignOut}>
             Sign Out
           </Button>
         </div>
-        <div className="flex items-center gap-1.5 text-muted-foreground font-mono text-xs">
+        <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
           <span>Press</span>
           <Kbd keys="d" live size="sm" />
           <span>to toggle dark mode</span>

@@ -4,6 +4,7 @@ import { Island, useIsland, useIslandActions } from "@workspace/ui/lib/island"
 
 import { ConfirmationActivity } from "./activities/confirmation-activity"
 import { DailyRoutineActivity } from "./activities/daily-routine-activity"
+import { IdleActivity } from "./activities/idle-activity"
 import { OperationActivity } from "./activities/operation-activity"
 import { useConfirmationStore } from "./stores/use-confirmation-store"
 import { useDailyRoutineStore } from "./stores/use-daily-routine-store"
@@ -53,6 +54,7 @@ function IslandBridgeInner({
       <Island placement="viewport" />
       {includeAuthenticatedActivities ? (
         <>
+          <IdleActivity />
           <DailyRoutineActivity />
           <OperationActivity />
         </>
